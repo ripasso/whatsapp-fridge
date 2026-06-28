@@ -67,6 +67,35 @@ The bot understands natural Hindi/Punjabi, knows which fridge they mean, categor
 - **Raw ingredient**: eggs, milk, vegetables, raw meat, paneer (uncooked), atta, etc.
 - Manual override: user can specify "cooked" or "raw" in the message
 
+### 8. Automated Fridge Reminders
+Daily WhatsApp messages at three key times so Mum and Auntie always know what's in their fridges without having to ask:
+
+- **6:00 AM** — Morning briefing. Full fridge summary: what's in each of the 3 fridges, oldest items first, any items flagged for immediate use (🔴).
+- **12:00 PM** — Lunch nudge. Lists only cooked dishes across all fridges, sorted by age. Helps decide what to heat up or finish.
+- **4:00 PM** — Evening check. Complete fridge snapshot again. Highlights items added in the last 24 hours and any yellow/red warnings.
+
+Each reminder is a single WhatsApp message. Example:
+
+> ☀️ **Savera fridge update — 6 June, 6:00 AM**
+>
+> 🟡 **Auntie's room fridge:**
+> • Chawal (cooked) — 2 din
+> • Paneer (raw) — 1 din
+>
+> 🟢 **Living room fridge:**
+> • Rajma (cooked) — today
+> • Anda (raw) — 1 din
+>
+> 🔴 **Kitchen fridge:**
+> • Chicken curry (cooked) — 4 din ⚠️ jaldi use karo
+> • Palak (raw) — 3 din
+>
+> 3 cheezein aaj khatam karni chahiye
+
+**Implementation:** Backend scheduler (APScheduler or Celery Beat) triggers 3 daily jobs per registered WhatsApp number. Each job queries the database for that household's fridges, formats the message in the user's preferred language, and sends via WhatsApp Cloud API.
+
+**Opt-out:** Users can reply "reminders band karo" to stop, "reminders shuru karo" to resume.
+
 ## Explicitly Out of Scope (MVP)
 
 - Photos of fridge contents
