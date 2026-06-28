@@ -70,13 +70,13 @@ The bot understands natural Hindi/Punjabi, knows which fridge they mean, categor
 ### 8. Automated Fridge Reminders
 Daily WhatsApp messages at three key times so Mum and Auntie always know what's in their fridges without having to ask:
 
-- **6:00 AM** — Morning briefing. Full fridge summary: what's in each of the 3 fridges, oldest items first, any items flagged for immediate use (🔴).
-- **12:00 PM** — Lunch nudge. Lists only cooked dishes across all fridges, sorted by age. Helps decide what to heat up or finish.
-- **4:00 PM** — Evening check. Complete fridge snapshot again. Highlights items added in the last 24 hours and any yellow/red warnings.
+- **6:00 AM SGT** — Morning briefing. Full fridge summary: what's in each of the 3 fridges, oldest items first, any items flagged for immediate use (🔴).
+- **12:00 PM SGT** — Lunch nudge. Lists only cooked dishes across all fridges, sorted by age. Helps decide what to heat up or finish.
+- **4:00 PM SGT** — Evening check. Complete fridge snapshot again. Highlights items added in the last 24 hours and any yellow/red warnings.
 
 Each reminder is a single WhatsApp message. Example:
 
-> ☀️ **Savera fridge update — 6 June, 6:00 AM**
+> ☀️ **Savera fridge update — Sunday, 6:00 AM SGT**
 >
 > 🟡 **Auntie's room fridge:**
 > • Chawal (cooked) — 2 din
@@ -209,6 +209,13 @@ spoilage:
   raw_meat_days: 2
   raw_veg_days: 5
   raw_default_days: 4
+
+reminders:
+  timezone: Asia/Singapore
+  times:
+    - "06:00"
+    - "12:00"
+    - "16:00"
 
 languages:
   - hi
