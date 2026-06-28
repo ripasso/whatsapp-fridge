@@ -1,0 +1,38 @@
+fridges:
+  - id: kitchen
+    name: "Kitchen"
+    name_hi: "रसोई"
+    name_pa: "ਰਸੋਈ"
+  - id: living_room
+    name: "Living Room"
+    name_hi: "बैठक"
+    name_pa: "ਬੈਠਕ"
+  - id: auntie_room
+    name: "Auntie Room"
+    name_hi: "चाची का कमरा"
+    name_pa: "ਚਾਚੀ ਦਾ ਕਮਰਾ"
+
+spoilage:
+  cooked_days_warn: 2
+  cooked_days_critical: 4
+  raw_dairy_days: 4
+  raw_meat_days: 2
+  raw_veg_days: 5
+  raw_default_days: 4
+
+reminders:
+  timezone: Asia/Singapore
+  times:
+    - "06:00"
+    - "12:00"
+    - "16:00"
+
+languages:
+  - hi
+  - pa
+  default: hi
+
+whatsapp:
+  verify_token: "${WHATSAPP_VERIFY_TOKEN}"
+  phone_number_id: "${WHATSAPP_PHONE_NUMBER_ID}"
+  access_token: "${WHATSAPP_ACCESS_TOKEN}"
