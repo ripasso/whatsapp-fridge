@@ -1,74 +1,49 @@
-# FridgePal 🧊
+# FridgePal
 
-WhatsApp bot that helps Mum and Auntie track what's in their three fridges. Knows what's cooked, what's raw, what's about to go bad. Understands Hindi, Punjabi, and Hinglish/Punglish. Sends automated reminders at 6am, 12pm, and 4pm SGT.
+A WhatsApp bot that helps track what is in three fridges across a household. Built for my mum and auntie, who cook for a large family and manage ingredients, leftovers, and cooked dishes across multiple fridges.
+
+The bot understands Hindi, Punjabi, Hinglish, and Punglish because that is how people actually talk at home. It sends reminders three times a day so nothing gets forgotten and nothing goes bad.
+
+## What it tracks
+
+- Cooked dishes: what was made, when it was made, which fridge it is in
+- Raw ingredients: vegetables, dairy, meats, pantry items
+- Spoilage: each item has a category-based expiry window, and the bot flags things that are close to going off
+
+## Spoilage rules
+
+- Cooked food: yellow after 2 days, red after 4 days
+- Dairy: yellow after 2 days, red after 4 days
+- Vegetables: yellow after 3 days, red after 5 days
+
+## Daily reminders (SGT)
+
+- 6:00 AM: full inventory of all three fridges
+- 12:00 PM: lunch nudge, cooked dishes only, oldest first
+- 4:00 PM: evening check, what needs to be used tonight
 
 ## How it works
 
-Mum texts the bot in Hindi or Punjabi:
-- "Kitchen fridge mein chole rakhe" → adds cooked chole to kitchen fridge
-- "Fridge mein kya hai?" → lists all 3 fridges with spoilage warnings
-- "Living room se anda nikaal diya" → removes eggs from living room fridge
-
-The bot auto-detects cooked vs raw, tracks age by days, and flags items with 🟢🟡🔴 emojis so nothing goes bad unnoticed.
-
-## Project structure
-
-```
-whatsapp-fridge/
-├── main.py          FastAPI server + webhook handler
-├── whatsapp.py      WhatsApp Cloud API integration
-├── nlp.py           LLM-based intent extraction from Hindi/Punjabi
-├── db.py            SQLite storage for fridge items
-├── alerts.py        Spoilage detection logic
-├── i18n.py          Hindi, Punjabi, English message templates
-├── scheduler.py     Automated reminders (6am, 12pm, 4pm SGT)
-├── config.yaml      Fridge names, spoilage rules, reminder schedule
-├── requirements.txt
-├── PRD.md
-└── README.md
-```
+1. Mum or Auntie texts the bot in Hindi, Punjabi, or mixed language
+2. The bot parses the message, identifies items, quantities, and which fridge they went into or came from
+3. It updates the inventory and confirms back in the same language
+4. Scheduled reminders send summaries at set times
 
 ## Setup
 
 1. Create a WhatsApp Business app at https://developers.facebook.com
-2. Get a phone number ID and a permanent access token
-3. Set environment variables:
+2. Get a phone number through the Meta Business platform
+3. Set up the webhook to point to your deployed server
+4. Configure environment variables for Meta's API keys
 
-```bash
-export WHATSAPP_TOKEN="your-access-token"
-export WHATSAPP_PHONE_ID="your-phone-number-id"
-export OPENAI_API_KEY="sk-..."        # or compatible API
-export OPENAI_BASE_URL="https://..."  # optional, defaults to OpenAI
-export WHATSAPP_VERIFY_TOKEN="any-secret-string"
+## Project structure
+
 ```
-
-4. Install dependencies:
-
-```bash
-pip install -r requirements.txt
+src/
+  bot/              # WhatsApp webhook handler and message router
+  nlp/              # Language parsing for Hindi, Punjabi, Hinglish, Punglish
+  inventory/        # Fridge inventory management and spoilage tracking
+  scheduler/        # Daily reminder jobs
+requirements.txt
+PRD.md
 ```
-
-5. Run the server:
-
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
-
-6. Configure the WhatsApp webhook to point at `https://your-server.com/webhook`
-7. Save Mum and Auntie's WhatsApp numbers — they text the bot and it just works.
-
-## Config
-
-Edit `config.yaml` to rename fridges, adjust spoilage thresholds, or change reminder times. By default:
-
-- Cooked dishes: 🟡 after 2 days, 🔴 after 4 days
-- Raw meat: 🟡 after 1 day, 🔴 after 2 days
-- Dairy: 🟡 after 2 days, 🔴 after 4 days
-- Vegetables: 🟡 after 3 days, 🔴 after 5 days
-
-## Reminders
-
-Three times daily (SGT):
-- 6:00 AM — Full fridge inventory across all 3 fridges
-- 12:00 PM — Lunch nudge: cooked dishes only, oldest first
-- 4:00 PM — Evening check: what needs using tonight
