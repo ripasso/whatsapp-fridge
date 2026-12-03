@@ -3,8 +3,8 @@
 import os
 import requests
 
-WHATSAPP_TOKEN = os.getenv("WHATSAPP_TOKEN", "")
-WHATSAPP_PHONE_ID = os.getenv("WHATSAPP_PHONE_ID", "")
+WHATSAPP_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
+WHATSAPP_PHONE_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
 API_URL = f"https://graph.facebook.com/v21.0/{WHATSAPP_PHONE_ID}/messages"
 
 def send_message(to_number: str, body: str) -> dict:
@@ -16,7 +16,7 @@ def send_message(to_number: str, body: str) -> dict:
         "type": "text",
         "text": {"preview_url": False, "body": body},
     }
-    resp = requests.post(API_URL, headers=headers, json=payload)
+    resp = requests.post(API_URL, headers=headers, json=payload, timeout=10)
     return resp.json()
 
 def parse_webhook(body: dict) -> list[dict]:

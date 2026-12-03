@@ -4,17 +4,6 @@ from typing import Any, Callable
 
 Template = Callable[..., str]
 
-def _emoji(age_days: int, cooked: bool, spoilage: dict[str, int]) -> str:
-    """Return spoilage emoji for an item."""
-    days_warn = spoilage["cooked_days_warn"] if cooked else spoilage["raw_default_days"]
-    days_crit = spoilage["cooked_days_critical"] if cooked else spoilage.get("raw_meat_days", 2)
-    if age_days >= days_crit:
-        return "🔴"
-    elif age_days >= days_warn:
-        return "🟡"
-    return "🟢"
-
-
 HI: dict[str, Template] = {
     "add_confirm": lambda item, item_type_label, fridge, days: (
         f"✓ {fridge['name_hi']} में \"{item}\" जोड़ दिया। ({item_type_label}, {days} दिन)"
@@ -34,9 +23,11 @@ HI: dict[str, Template] = {
         "• \"बैठक के फ्रिज से दूध निकाल दिया\" → चीज़ हटाने के लिए\n\n"
         "🟢 = ताज़ा | 🟡 = जल्दी इस्तेमाल करें | 🔴 = आज खत्म करें"
     ),
-    "reminder_header": "☀️ *सुबह का फ्रिज अपडेट*\n",
+    "reminder_header": "☀️ *फ्रिज अपडेट*\n",
     "reminder_use_soon": "⚠️ \"{item}\" ({fridge_name}) — {age} दिन पुराना, जल्दी इस्तेमाल करें।",
     "not_found": "समझ नहीं आया। \"मदद\" लिखकर commands देखें।",
+    "remove_missing": lambda item, fridge: f"{fridge['name_hi']} में \"{item}\" नहीं मिला।",
+    "which_fridge": "किस फ्रिज में? (रसोई / बैठक / चाची का कमरा)",
 }
 
 PA: dict[str, Template] = {
@@ -58,9 +49,11 @@ PA: dict[str, Template] = {
         "• \"ਬੈਠਕ ਵਾਲੇ ਫਰਿੱਜ ਤੋਂ ਦੁੱਧ ਕੱਢ ਦਿੱਤਾ\" → ਚੀਜ਼ ਹਟਾਉਣ ਲਈ\n\n"
         "🟢 = ਤਾਜ਼ਾ | 🟡 = ਜਲਦੀ ਵਰਤੋ | 🔴 = ਅੱਜ ਖਤਮ ਕਰੋ"
     ),
-    "reminder_header": "☀️ *ਸਵੇਰ ਦਾ ਫਰਿੱਜ ਅਪਡੇਟ*\n",
+    "reminder_header": "☀️ *ਫਰਿੱਜ ਅਪਡੇਟ*\n",
     "reminder_use_soon": "⚠️ \"{item}\" ({fridge_name}) — {age} ਦਿਨ ਪੁਰਾਣਾ, ਜਲਦੀ ਵਰਤੋ।",
     "not_found": "ਸਮਝ ਨਹੀਂ ਆਇਆ। \"ਮਦਦ\" ਲਿਖ ਕੇ commands ਦੇਖੋ।",
+    "remove_missing": lambda item, fridge: f"{fridge['name_pa']} ਵਿੱਚ \"{item}\" ਨਹੀਂ ਮਿਲਿਆ।",
+    "which_fridge": "ਕਿਹੜੇ ਫਰਿੱਜ ਵਿੱਚ? (ਰਸੋਈ / ਬੈਠਕ / ਚਾਚੀ ਦਾ ਕਮਰਾ)",
 }
 
 EN: dict[str, Template] = {
@@ -76,9 +69,25 @@ EN: dict[str, Template] = {
     "cooked": "cooked",
     "raw": "raw",
     "help_text": "📋 *FridgePal — Help*\n\n• Add: \"Put daal in the kitchen fridge\"\n• Check: \"What's in the fridge?\"\n• Remove: \"Took out milk from living room fridge\"\n\n🟢 = fresh | 🟡 = use soon | 🔴 = eat today",
-    "reminder_header": "☀️ *Morning fridge update*\n",
+    "reminder_header": "☀️ *Fridge update*\n",
     "reminder_use_soon": '⚠️ "{item}" ({fridge_name}) — {age} days, use soon.',
     "not_found": 'Didn\'t understand. Type "help" for commands.',
+    "remove_missing": lambda item, fridge: f"Couldn't find \"{item}\" in {fridge['name']} fridge.",
+    "which_fridge": "Which fridge? (Kitchen / Living Room / Auntie Room)",
 }
 
 LANG = {"hi": HI, "pa": PA, "en": EN}
+
+
+def fridge_block(fridge: dict[str, str], items: list[dict[str, Any]], lang: str) -> str:
+    """One fridge's contents, oldest first, each line with its spoilage emoji.
+
+    `items` come from alerts.summary(), so each already has age_days and emoji.
+    """
+    t = LANG[lang]
+    if not items:
+        return t["empty_fridge"](fridge)
+    lines = [t["fridge_header"](fridge)]
+    for item in sorted(items, key=lambda i: -i["age_days"]):
+        lines.append(t["item_line"](item["emoji"], item["name"], item["age_days"]))
+    return "\n".join(lines)

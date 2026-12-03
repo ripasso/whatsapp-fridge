@@ -15,10 +15,8 @@ fridges:
 spoilage:
   cooked_days_warn: 2
   cooked_days_critical: 4
-  raw_dairy_days: 4
-  raw_meat_days: 2
-  raw_veg_days: 5
-  raw_default_days: 4
+  raw_days_warn: 3
+  raw_days_critical: 5
 
 reminders:
   timezone: Asia/Singapore
@@ -27,12 +25,11 @@ reminders:
     - "12:00"
     - "16:00"
 
-languages:
-  - hi
-  - pa
-  default: hi
+# Who gets the scheduled reminders (WhatsApp numbers, international format, no +)
+recipients: []
 
-whatsapp:
-  verify_token: "${WHATSAPP_VERIFY_TOKEN}"
-  phone_number_id: "${WHATSAPP_PHONE_NUMBER_ID}"
-  access_token: "${WHATSAPP_ACCESS_TOKEN}"
+# Reply language when a message is typed in Latin script (Hinglish / Punglish)
+default_lang: hi
+
+# WhatsApp credentials come from the environment, never from this file:
+#   WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN

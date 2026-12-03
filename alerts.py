@@ -11,19 +11,12 @@ def _age_days(added_at: str) -> int:
 
 
 def spoilage_emoji(age_days: int, cooked: bool, thresholds: dict) -> str:
-    if cooked:
-        if age_days >= thresholds["cooked_days_critical"]:
-            return "🔴"
-        if age_days >= thresholds["cooked_days_warn"]:
-            return "🟡"
-        return "🟢"
-    if age_days >= thresholds["raw_meat_days"]:
+    kind = "cooked" if cooked else "raw"
+    if age_days >= thresholds[f"{kind}_days_critical"]:
         return "🔴"
-    if age_days >= thresholds["raw_dairy_days"]:
+    if age_days >= thresholds[f"{kind}_days_warn"]:
         return "🟡"
-    if age_days < thresholds["raw_default_days"]:
-        return "🟢"
-    return "🟡"
+    return "🟢"
 
 
 def flagged(items: list[dict[str, Any]], thresholds: dict) -> list[dict[str, Any]]:

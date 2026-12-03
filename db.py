@@ -15,7 +15,7 @@ def get_db() -> sqlite3.Connection:
     return conn
 
 
-def init():
+def init_db():
     conn = get_db()
     conn.execute("""
         CREATE TABLE IF NOT EXISTS items (
@@ -49,7 +49,8 @@ def remove_item(name: str, fridge: str) -> bool:
     conn = get_db()
     now = datetime.now(timezone.utc).isoformat()
     cur = conn.execute(
-        "UPDATE items SET removed_at = ? WHERE name = ? AND fridge = ? AND removed_at IS NULL ORDER BY added_at ASC LIMIT 1",
+        "UPDATE items SET removed_at = ? WHERE id = ("
+        "SELECT id FROM items WHERE name = ? AND fridge = ? AND removed_at IS NULL ORDER BY added_at ASC LIMIT 1)",
         (now, name.lower().strip(), fridge),
     )
     conn.commit()
